@@ -1,0 +1,169 @@
+<section class="wrap page">
+  <div class="page-head">
+    <h2>Packet Analyzer</h2>
+    <p>Pick a sample packet or enter values. Ranges are fixed by the backend.</p>
+  </div>
+
+  @if (s.checked() && !s.online()) {
+    <div class="notice">Backend offline — start <code>python backend/app.py</code> to analyze.</div>
+  }
+
+  <div class="presets">
+    @for (x of s.samples(); track x.name) {
+      <button [class]="'chip ' + ratingClass(s.ratingOf(x.name)) + (activeSample() === x.name ? ' active' : '')"
+              (click)="loadSample(x)"><i></i>{{ x.name }}</button>
+    }
+  </div>
+
+  <div class="analyzer">
+    <form class="glass form" (ngSubmit)="submit()" novalidate>
+      <div class="form-top">
+        <h3>Input features <small>44</small></h3>
+        <div class="form-tools">
+          <button type="button" class="link" (click)="expandAll(true)">expand</button>
+          <button type="button" class="link" (click)="expandAll(false)">collapse</button>
+          <button type="button" class="link danger" (click)="clear()">clear</button>
+        </div>
+      </div>
+
+      @for (g of groups(); track g.key) {
+        <div class="group" [class.open]="openGroups()[g.key]">
+          <button type="button" class="group-head" (click)="toggleGroup(g.key)">
+            <span class="caret">▸</span>{{ g.title }}
+            <span class="g-meta">
+              @if (groupErrors(g.fields)) { <em class="g-err">{{ groupErrors(g.fields) }} error</em> }
+              {{ groupFilled(g.fields) }}/{{ g.fields.length }}
+            </span>
+          </button>
+          @if (openGroups()[g.key]) {
+            <div class="fields">
+              @for (f of g.fields; track f.name) {
+                @let st = fieldState()[f.name];
+                <label class="field" [class.bad]="st?.error && st?.error !== 'required'" [class.warn]="st?.warn"
+                       [title]="f.description">
+                  <span class="f-label">{{ f.label }} <span class="f-range">({{ f.range_text }})</span></span>
+                  <span class="f-meta"><span [class]="'dtype t-' + f.dtype">{{ f.dtype }}</span><span class="unit">{{ f.unit }}</span></span>
+                  @if (f.dtype === 'binary') {
+                    <div class="toggle">
+                      <button type="button" [class.on]="values[f.name] === 0" (click)="values[f.name] = 0; onInput(f)">0</button>
+                      <button type="button" [class.on]="values[f.name] === 1" (click)="values[f.name] = 1; onInput(f)">1</button>
+                    </div>
+                  } @else if (f.allowed) {
+                    <select [name]="f.name" [(ngModel)]="values[f.name]" (ngModelChange)="onInput(f)">
+                      <option [ngValue]="null" disabled>select…</option>
+                      @for (a of f.allowed; track a) { <option [ngValue]="a">{{ a }}</option> }
+                    </select>
+                  } @else {
+                    <input type="number" [name]="f.name" [step]="f.dtype === 'decimal' ? 'any' : '1'"
+                           [placeholder]="f.min + ' – ' + f.max" [(ngModel)]="values[f.name]" (ngModelChange)="onInput(f)" />
+                  }
+                  @if (st?.error && st?.error !== 'required') { <span class="f-msg err">✖ {{ st.error }}</span> }
+                  @else if (st?.warn) { <span class="f-msg wrn">⚠ {{ st.warn }}</span> }
+                </label>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (error()) {
+        <div class="alert-box" role="alert">
+          {{ error() }}
+          @if (serverErrors().length) {
+            <ul>@for (e of serverErrors(); track $index) { <li><code>{{ e.field }}</code> {{ e.error }}</li> }</ul>
+          }
+        </div>
+      }
+
+      <button type="submit" class="btn primary wide" [disabled]="loading()">
+        @if (loading()) { <span class="spinner"></span> Analyzing… } @else { Analyze packet }
+      </button>
+    </form>
+
+    <aside id="result" class="result-col">
+      @if (result(); as r) {
+        <div class="glass result" [class.is-attack]="r.prediction === 1">
+          <div class="verdict">
+            <div>
+              <span class="kicker">Verdict</span>
+              <h3 [class.red]="r.prediction === 1" [class.green]="r.prediction === 0">
+                {{ r.prediction === 1 ? '⚠ ATTACK' : '✔ BENIGN' }}
+              </h3>
+              <span class="type">{{ r.attack_type }}</span>
+            </div>
+            <div class="gauge">
+              <svg viewBox="0 0 200 120">
+                <defs>
+                  <linearGradient id="gg" x1="0" x2="1">
+                    <stop offset="0" stop-color="#10f0a0" /><stop offset=".5" stop-color="#ffb020" /><stop offset="1" stop-color="#ff3b6b" />
+                  </linearGradient>
+                </defs>
+                <path d="M20 100 A80 80 0 0 1 180 100" class="g-track" />
+                <path d="M20 100 A80 80 0 0 1 180 100" class="g-fill" [attr.stroke-dasharray]="gaugeDash(r.risk.risk_score)" />
+              </svg>
+              <div class="g-val"><b>{{ r.risk.risk_score }}</b><span>risk</span></div>
+            </div>
+          </div>
+
+          <div class="prio-row">
+            <span [class]="'prio ' + prioClass(r.risk.priority.code)">{{ r.risk.priority.code }} · {{ r.risk.priority.label }}</span>
+            <span class="sla">{{ r.risk.priority.sla }}</span>
+          </div>
+
+          <div class="kv">
+            <div><span>P(attack)</span><b>{{ pct(r.probabilities[1], 2) }}</b></div>
+            <div><span>CVSS</span><b [class]="ratingClass(r.severity.rating)">{{ r.severity.cvss }} {{ r.severity.rating }}</b></div>
+            <div><span>MITRE</span><b>{{ r.severity.technique }}</b></div>
+            <div><span>Tactic</span><b class="small-b">{{ r.severity.tactic }}</b></div>
+          </div>
+
+          @if (r.prediction === 1) {
+            <h4>Attack type</h4>
+            @for (t of r.attack_type_probabilities.slice(0, 3); track t.type) {
+              <div class="pbar"><span>{{ t.type }}</span><div><i [style.width]="pct(t.probability)"></i></div><b>{{ pct(t.probability) }}</b></div>
+            }
+          }
+
+          @if (r.explanation.length) {
+            <h4>Why</h4>
+            <div class="shap">
+              @for (e of r.explanation.slice(0, 6); track e.feature) {
+                <div class="shap-row" [title]="e.feature + ' = ' + e.value">
+                  <span class="s-name">{{ e.label }} <em>{{ fmt(e.value) }}</em></span>
+                  <div class="s-bar"><i [class.pos]="e.contribution > 0" [class.neg]="e.contribution <= 0" [style.width]="barWidth(e.contribution)"></i></div>
+                  <b [class.red]="e.contribution > 0" [class.green]="e.contribution <= 0">{{ e.contribution > 0 ? '+' : '' }}{{ e.contribution | number: '1.2-2' }}</b>
+                </div>
+              }
+              <div class="shap-legend"><span class="green">◀ benign</span><span class="red">attack ▶</span></div>
+            </div>
+          }
+
+          <h4>Response</h4>
+          <ol class="actions">@for (a of r.actions; track $index) { <li>{{ a }}</li> }</ol>
+
+          @if (r.warnings.length) {
+            <div class="warnbox">⚠ Unusual: @for (w of r.warnings; track w.field) { <code>{{ w.field }}</code> }</div>
+          }
+        </div>
+      } @else {
+        <div class="glass result empty">
+          <div class="scan"><span></span></div>
+          <h3>Awaiting packet</h3>
+        </div>
+      }
+
+      @if (s.alerts().length) {
+        <div class="glass queue">
+          <div class="q-head"><h4>Triage queue</h4><button class="link" (click)="s.alerts.set([])">clear</button></div>
+          @for (a of s.alerts(); track a.id) {
+            <div class="q-row">
+              <span [class]="'prio sm ' + prioClass(a.priority)">{{ a.priority }}</span>
+              <span class="q-type">{{ a.type }}<em>{{ a.time }}</em></span>
+              <b>{{ a.risk }}</b>
+            </div>
+          }
+        </div>
+      }
+    </aside>
+  </div>
+</section>

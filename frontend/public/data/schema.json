@@ -1,0 +1,939 @@
+{
+ "feature_count": 44,
+ "csv_columns": 46,
+ "removed_columns": [
+  {
+   "name": "attack_type",
+   "dtype": "text",
+   "reason": "Multiclass target (name of the attack). Used to train the attack-type model, never used as an input."
+  },
+  {
+   "name": "label",
+   "dtype": "binary",
+   "reason": "Binary target (0 = Benign, 1 = Attack). Used to train the detection model, never used as an input."
+  }
+ ],
+ "groups": {
+  "frame": "Frame & IP layer",
+  "tcp": "TCP layer",
+  "udp_icmp": "UDP / ICMP layer",
+  "proto": "Protocol flags",
+  "info": "Packet summary",
+  "http": "HTTP application layer",
+  "dns": "DNS application layer",
+  "codes": "Encoded identifiers"
+ },
+ "features": [
+  {
+   "name": "frame_length",
+   "label": "Frame length",
+   "group": "frame",
+   "dtype": "integer",
+   "unit": "bytes",
+   "min": 42,
+   "max": 65535,
+   "allowed": null,
+   "observed": [
+    42,
+    65226
+   ],
+   "typical": [
+    60,
+    24236
+   ],
+   "description": "Total captured frame size on the wire. 42 B is the smallest valid Ethernet+ARP frame.",
+   "range_text": "42 - 65535"
+  },
+  {
+   "name": "ip_length",
+   "label": "IP total length",
+   "group": "frame",
+   "dtype": "integer",
+   "unit": "bytes",
+   "min": 0,
+   "max": 65535,
+   "allowed": null,
+   "observed": [
+    0,
+    65212
+   ],
+   "typical": [
+    40,
+    24222
+   ],
+   "description": "IP header + payload length. 0 when the packet has no IP layer (e.g. ARP).",
+   "range_text": "0 - 65535"
+  },
+  {
+   "name": "ip_ttl",
+   "label": "IP time-to-live",
+   "group": "frame",
+   "dtype": "integer",
+   "unit": "hops",
+   "min": 0,
+   "max": 255,
+   "allowed": null,
+   "observed": [
+    0,
+    255
+   ],
+   "typical": [
+    39,
+    127
+   ],
+   "description": "Hop limit of the packet (8-bit field). 0 when no IP layer.",
+   "range_text": "0 - 255"
+  },
+  {
+   "name": "ip_flags",
+   "label": "IP flags",
+   "group": "frame",
+   "dtype": "categorical",
+   "unit": "code",
+   "min": 0,
+   "max": 64,
+   "allowed": [
+    0,
+    2,
+    32,
+    64
+   ],
+   "observed": [
+    0,
+    64
+   ],
+   "typical": [
+    0,
+    64
+   ],
+   "description": "IP flag bits as captured (64 = Don't Fragment, 32 = More Fragments).",
+   "range_text": "{0, 2, 32, 64}"
+  },
+  {
+   "name": "ip_frag_offset",
+   "label": "IP fragment offset",
+   "group": "frame",
+   "dtype": "integer",
+   "unit": "bytes",
+   "min": 0,
+   "max": 65528,
+   "allowed": null,
+   "observed": [
+    0,
+    4440
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "Offset of this fragment in the original datagram. Non-zero = fragmented packet.",
+   "range_text": "0 - 65528"
+  },
+  {
+   "name": "ip_dscp",
+   "label": "IP DSCP / ToS",
+   "group": "frame",
+   "dtype": "categorical",
+   "unit": "code",
+   "min": 0,
+   "max": 192,
+   "allowed": [
+    0,
+    4,
+    8,
+    16,
+    192
+   ],
+   "observed": [
+    0,
+    192
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "Differentiated-services (QoS) byte.",
+   "range_text": "{0, 4, 8, 16, 192}"
+  },
+  {
+   "name": "ip_version",
+   "label": "IP version",
+   "group": "frame",
+   "dtype": "categorical",
+   "unit": "code",
+   "min": 0,
+   "max": 6,
+   "allowed": [
+    0,
+    4,
+    6
+   ],
+   "observed": [
+    0,
+    6
+   ],
+   "typical": [
+    4,
+    4
+   ],
+   "description": "4 = IPv4, 6 = IPv6, 0 = no IP layer.",
+   "range_text": "{0, 4, 6}"
+  },
+  {
+   "name": "tcp_length",
+   "label": "TCP payload length",
+   "group": "tcp",
+   "dtype": "integer",
+   "unit": "bytes",
+   "min": 0,
+   "max": 65535,
+   "allowed": null,
+   "observed": [
+    0,
+    65160
+   ],
+   "typical": [
+    0,
+    24170
+   ],
+   "description": "Bytes of TCP payload carried by this segment.",
+   "range_text": "0 - 65535"
+  },
+  {
+   "name": "tcp_window_size",
+   "label": "TCP window size",
+   "group": "tcp",
+   "dtype": "integer",
+   "unit": "bytes",
+   "min": 0,
+   "max": 1073725440,
+   "allowed": null,
+   "observed": [
+    0,
+    1073725440
+   ],
+   "typical": [
+    0,
+    413825
+   ],
+   "description": "Receive window after window scaling (max 65535 x 2^14 = 1,073,725,440).",
+   "range_text": "0 - 1073725440"
+  },
+  {
+   "name": "tcp_flags",
+   "label": "TCP flags (raw)",
+   "group": "tcp",
+   "dtype": "integer",
+   "unit": "bitmask",
+   "min": 0,
+   "max": 4095,
+   "allowed": null,
+   "observed": [
+    0,
+    2242
+   ],
+   "typical": [
+    0,
+    24
+   ],
+   "description": "Raw TCP flag bitmask (12 bits). 2 = SYN, 16 = ACK, 18 = SYN+ACK, 24 = PSH+ACK.",
+   "range_text": "0 - 4095"
+  },
+  {
+   "name": "tcp_syn",
+   "label": "TCP SYN flag",
+   "group": "tcp",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    1
+   ],
+   "description": "1 if SYN is set (connection opening).",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "tcp_ack",
+   "label": "TCP ACK flag",
+   "group": "tcp",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    1
+   ],
+   "description": "1 if ACK is set.",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "tcp_fin",
+   "label": "TCP FIN flag",
+   "group": "tcp",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    1
+   ],
+   "description": "1 if FIN is set (connection closing).",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "tcp_rst",
+   "label": "TCP RST flag",
+   "group": "tcp",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    1
+   ],
+   "description": "1 if RST is set (connection reset).",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "tcp_dst_port",
+   "label": "TCP destination port",
+   "group": "tcp",
+   "dtype": "integer",
+   "unit": "port",
+   "min": 0,
+   "max": 65535,
+   "allowed": null,
+   "observed": [
+    0,
+    65535
+   ],
+   "typical": [
+    0,
+    60856
+   ],
+   "description": "Destination TCP port. 0 when the packet is not TCP.",
+   "range_text": "0 - 65535"
+  },
+  {
+   "name": "tcp_src_port_ephemeral",
+   "label": "Ephemeral source port",
+   "group": "tcp",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    1
+   ],
+   "description": "1 if the TCP source port is in the ephemeral range (client side).",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "udp_length",
+   "label": "UDP length",
+   "group": "udp_icmp",
+   "dtype": "integer",
+   "unit": "bytes",
+   "min": 0,
+   "max": 65535,
+   "allowed": null,
+   "observed": [
+    0,
+    4828
+   ],
+   "typical": [
+    0,
+    111
+   ],
+   "description": "UDP header + payload length. 0 when the packet is not UDP.",
+   "range_text": "0 - 65535"
+  },
+  {
+   "name": "udp_dst_port",
+   "label": "UDP destination port",
+   "group": "udp_icmp",
+   "dtype": "integer",
+   "unit": "port",
+   "min": 0,
+   "max": 65535,
+   "allowed": null,
+   "observed": [
+    0,
+    65024
+   ],
+   "typical": [
+    0,
+    38331
+   ],
+   "description": "Destination UDP port. 0 when the packet is not UDP.",
+   "range_text": "0 - 65535"
+  },
+  {
+   "name": "icmp_type",
+   "label": "ICMP type",
+   "group": "udp_icmp",
+   "dtype": "categorical",
+   "unit": "code",
+   "min": 0,
+   "max": 9,
+   "allowed": [
+    0,
+    3,
+    9
+   ],
+   "observed": [
+    0,
+    9
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "ICMP message type (0 = echo reply / none, 3 = destination unreachable, 9 = router advertisement).",
+   "range_text": "{0, 3, 9}"
+  },
+  {
+   "name": "dst_port_well_known",
+   "label": "Well-known destination port",
+   "group": "udp_icmp",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    1
+   ],
+   "description": "1 if the destination port is 0-1023 (system service such as 21, 22, 80).",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "payload_ratio",
+   "label": "Payload ratio",
+   "group": "info",
+   "dtype": "decimal",
+   "unit": "ratio",
+   "min": 0.0,
+   "max": 1.0,
+   "allowed": null,
+   "observed": [
+    0.0,
+    0.9991
+   ],
+   "typical": [
+    0.0,
+    0.9973
+   ],
+   "description": "Payload bytes / frame bytes. 0 = header only, close to 1 = mostly data.",
+   "range_text": "0.0 - 1.0"
+  },
+  {
+   "name": "frame_layers_count",
+   "label": "Protocol layers in frame",
+   "group": "info",
+   "dtype": "integer",
+   "unit": "layers",
+   "min": 1,
+   "max": 100,
+   "allowed": null,
+   "observed": [
+    3,
+    75
+   ],
+   "typical": [
+    4,
+    6
+   ],
+   "description": "Number of protocol layers Wireshark decoded in the frame.",
+   "range_text": "1 - 100"
+  },
+  {
+   "name": "is_tcp",
+   "label": "Is TCP",
+   "group": "proto",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    1
+   ],
+   "description": "1 if the packet's top transport protocol is TCP.",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "is_udp",
+   "label": "Is UDP",
+   "group": "proto",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "1 if the packet is UDP.",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "is_icmp",
+   "label": "Is ICMP",
+   "group": "proto",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    1
+   ],
+   "description": "1 if the packet is ICMP.",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "is_arp",
+   "label": "Is ARP",
+   "group": "proto",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "1 if the packet is ARP.",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "is_http",
+   "label": "Is HTTP",
+   "group": "proto",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    1
+   ],
+   "description": "1 if the packet carries HTTP.",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "is_dns",
+   "label": "Is DNS",
+   "group": "proto",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    1
+   ],
+   "description": "1 if the packet carries DNS.",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "is_broadcast",
+   "label": "Is broadcast",
+   "group": "proto",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "1 if the destination is a broadcast address.",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "info_length",
+   "label": "Info text length",
+   "group": "info",
+   "dtype": "integer",
+   "unit": "characters",
+   "min": 0,
+   "max": 2000,
+   "allowed": null,
+   "observed": [
+    0,
+    1114
+   ],
+   "typical": [
+    12,
+    129
+   ],
+   "description": "Length of Wireshark's one-line 'Info' summary of the packet.",
+   "range_text": "0 - 2000"
+  },
+  {
+   "name": "info_word_count",
+   "label": "Info word count",
+   "group": "info",
+   "dtype": "integer",
+   "unit": "words",
+   "min": 0,
+   "max": 100,
+   "allowed": null,
+   "observed": [
+    0,
+    47
+   ],
+   "typical": [
+    1,
+    17
+   ],
+   "description": "Number of words in the 'Info' summary.",
+   "range_text": "0 - 100"
+  },
+  {
+   "name": "http_method_code",
+   "label": "HTTP method code",
+   "group": "http",
+   "dtype": "categorical",
+   "unit": "code",
+   "min": 0,
+   "max": 7,
+   "allowed": [
+    0,
+    1,
+    2,
+    6,
+    7
+   ],
+   "observed": [
+    0,
+    7
+   ],
+   "typical": [
+    0,
+    1
+   ],
+   "description": "Label-encoded HTTP request method (0 = no HTTP request).",
+   "range_text": "{0, 1, 2, 6, 7}"
+  },
+  {
+   "name": "http_response_code",
+   "label": "HTTP status code",
+   "group": "http",
+   "dtype": "integer",
+   "unit": "status",
+   "min": 0,
+   "max": 599,
+   "allowed": null,
+   "observed": [
+    0,
+    501
+   ],
+   "typical": [
+    0,
+    404
+   ],
+   "description": "HTTP response status (200, 404, 500 ...). 0 = not an HTTP response.",
+   "range_text": "0 - 599"
+  },
+  {
+   "name": "http_content_length",
+   "label": "HTTP content length",
+   "group": "http",
+   "dtype": "integer",
+   "unit": "bytes",
+   "min": 0,
+   "max": 20000000,
+   "allowed": null,
+   "observed": [
+    0,
+    13582920
+   ],
+   "typical": [
+    0,
+    4785
+   ],
+   "description": "Value of the HTTP Content-Length header.",
+   "range_text": "0 - 20000000"
+  },
+  {
+   "name": "http_uri_length",
+   "label": "HTTP URI length",
+   "group": "http",
+   "dtype": "integer",
+   "unit": "characters",
+   "min": 0,
+   "max": 8192,
+   "allowed": null,
+   "observed": [
+    0,
+    2247
+   ],
+   "typical": [
+    0,
+    23
+   ],
+   "description": "Length of the requested URI. Very long URIs are typical of injection payloads.",
+   "range_text": "0 - 8192"
+  },
+  {
+   "name": "http_uri_special_chars",
+   "label": "URI special characters",
+   "group": "http",
+   "dtype": "integer",
+   "unit": "count",
+   "min": 0,
+   "max": 1000,
+   "allowed": null,
+   "observed": [
+    0,
+    196
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "Count of special characters (' \" < > ; % etc.) in the URI.",
+   "range_text": "0 - 1000"
+  },
+  {
+   "name": "http_has_sql_keyword",
+   "label": "URI has SQL keyword",
+   "group": "http",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "1 if the URI contains SQL keywords (SELECT, UNION, OR 1=1 ...).",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "http_has_script_tag",
+   "label": "URI has <script> tag",
+   "group": "http",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "1 if the URI contains a <script> tag (XSS indicator).",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "http_has_cookie",
+   "label": "Has Cookie header",
+   "group": "http",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "1 if the HTTP request carries a Cookie header.",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "http_has_user_agent",
+   "label": "Has User-Agent header",
+   "group": "http",
+   "dtype": "binary",
+   "unit": "flag",
+   "min": 0,
+   "max": 1,
+   "allowed": null,
+   "observed": [
+    0,
+    1
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "1 if the HTTP request carries a User-Agent header.",
+   "range_text": "0 - 1"
+  },
+  {
+   "name": "dns_query_length",
+   "label": "DNS query length",
+   "group": "dns",
+   "dtype": "integer",
+   "unit": "characters",
+   "min": 0,
+   "max": 253,
+   "allowed": null,
+   "observed": [
+    0,
+    89
+   ],
+   "typical": [
+    0,
+    26
+   ],
+   "description": "Length of the queried domain name. DNS allows at most 253 characters.",
+   "range_text": "0 - 253"
+  },
+  {
+   "name": "dns_query_type_code",
+   "label": "DNS query type code",
+   "group": "dns",
+   "dtype": "categorical",
+   "unit": "code",
+   "min": 0,
+   "max": 0,
+   "allowed": [
+    0
+   ],
+   "observed": [
+    0,
+    0
+   ],
+   "typical": [
+    0,
+    0
+   ],
+   "description": "Encoded DNS record type. Constant 0 in the whole dataset (zero-variance column, kept so the model input matches the published dataset).",
+   "range_text": "{0}"
+  },
+  {
+   "name": "ethernet_type_code",
+   "label": "EtherType code",
+   "group": "codes",
+   "dtype": "categorical",
+   "unit": "code",
+   "min": 1,
+   "max": 3,
+   "allowed": [
+    1,
+    2,
+    3
+   ],
+   "observed": [
+    1,
+    3
+   ],
+   "typical": [
+    1,
+    1
+   ],
+   "description": "Label-encoded EtherType of the frame (1 = IPv4, other codes = IPv6 / ARP).",
+   "range_text": "{1, 2, 3}"
+  },
+  {
+   "name": "protocol_code",
+   "label": "Protocol code",
+   "group": "codes",
+   "dtype": "integer",
+   "unit": "code",
+   "min": 0,
+   "max": 20,
+   "allowed": null,
+   "observed": [
+    0,
+    20
+   ],
+   "typical": [
+    1,
+    8
+   ],
+   "description": "Label-encoded highest protocol Wireshark identified (TCP, HTTP, DNS, ICMP ...).",
+   "range_text": "0 - 20"
+  }
+ ]
+}

@@ -1,0 +1,235 @@
+[
+ {
+  "attack_type": "Remote-Code-Execution",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+  "cvss": 9.8,
+  "rating": "Critical",
+  "technique": "T1190",
+  "technique_name": "Exploit Public-Facing Application",
+  "tactic": "Initial Access",
+  "reason": "Unauthenticated attacker runs arbitrary code over the network: full loss of C, I and A.",
+  "actions": [
+   "Isolate the target host from the network immediately.",
+   "Block the source IP at the pfSense/perimeter firewall.",
+   "Capture memory/disk image for forensics before reboot.",
+   "Patch or disable the vulnerable service; rotate all credentials on the host."
+  ]
+ },
+ {
+  "attack_type": "SQL-Injection",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+  "cvss": 9.1,
+  "rating": "Critical",
+  "technique": "T1190",
+  "technique_name": "Exploit Public-Facing Application",
+  "tactic": "Initial Access",
+  "reason": "Database can be read and modified remotely without login (C:H, I:H); service stays up.",
+  "actions": [
+   "Block the source IP and enable WAF SQLi rules.",
+   "Review DB logs for data exfiltration or modified rows.",
+   "Fix the query with parameterised statements; rotate DB credentials."
+  ]
+ },
+ {
+  "attack_type": "DDOS-UDP",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:N/A:H",
+  "cvss": 8.6,
+  "rating": "High",
+  "technique": "T1498.001",
+  "technique_name": "Network Denial of Service: Direct Network Flood",
+  "tactic": "Impact",
+  "reason": "Distributed flood exhausts bandwidth of the whole link, affecting other systems (S:C).",
+  "actions": [
+   "Enable upstream rate-limiting / ISP scrubbing.",
+   "Drop the flooding protocol/port at the edge.",
+   "Monitor service availability and scale out if possible."
+  ]
+ },
+ {
+  "attack_type": "DDOS-ICMP",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:N/A:H",
+  "cvss": 8.6,
+  "rating": "High",
+  "technique": "T1498.001",
+  "technique_name": "Network Denial of Service: Direct Network Flood",
+  "tactic": "Impact",
+  "reason": "Distributed ICMP flood saturates the link for every host behind it (S:C).",
+  "actions": [
+   "Rate-limit ICMP echo at the perimeter.",
+   "Request upstream filtering for the source ranges."
+  ]
+ },
+ {
+  "attack_type": "DDOS-RAWIP",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:N/A:H",
+  "cvss": 8.6,
+  "rating": "High",
+  "technique": "T1498.001",
+  "technique_name": "Network Denial of Service: Direct Network Flood",
+  "tactic": "Impact",
+  "reason": "Distributed raw-IP flood saturates the link for every host behind it (S:C).",
+  "actions": [
+   "Apply ACLs dropping malformed / raw IP protocols at the edge.",
+   "Request upstream filtering."
+  ]
+ },
+ {
+  "attack_type": "Exploiting-FTP",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+  "cvss": 8.1,
+  "rating": "High",
+  "technique": "T1190",
+  "technique_name": "Exploit Public-Facing Application",
+  "tactic": "Initial Access",
+  "reason": "Exploit of a vulnerable FTP daemon can give a shell; needs a specific vulnerable version (AC:H).",
+  "actions": [
+   "Disable or isolate the FTP service.",
+   "Check for backdoor shells / new users on the server.",
+   "Upgrade the FTP daemon or migrate to SFTP."
+  ]
+ },
+ {
+  "attack_type": "MITM-ARP-Spoofing",
+  "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+  "cvss": 8.1,
+  "rating": "High",
+  "technique": "T1557.002",
+  "technique_name": "Adversary-in-the-Middle: ARP Cache Poisoning",
+  "tactic": "Credential Access",
+  "reason": "Attacker on the same LAN (AV:A) can read and alter traffic of other hosts.",
+  "actions": [
+   "Locate the spoofing MAC on the switch and shut the port.",
+   "Enable Dynamic ARP Inspection / static ARP for gateways.",
+   "Force re-authentication of users on the affected segment."
+  ]
+ },
+ {
+  "attack_type": "DOS",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+  "cvss": 7.5,
+  "rating": "High",
+  "technique": "T1499",
+  "technique_name": "Endpoint Denial of Service",
+  "tactic": "Impact",
+  "reason": "Single-source attack makes the target service unavailable (A:H only).",
+  "actions": [
+   "Block the source IP.",
+   "Enable connection limits on the target service."
+  ]
+ },
+ {
+  "attack_type": "SYN-Flood",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+  "cvss": 7.5,
+  "rating": "High",
+  "technique": "T1499.001",
+  "technique_name": "Endpoint DoS: OS Exhaustion Flood",
+  "tactic": "Impact",
+  "reason": "Half-open TCP connections exhaust the server backlog (A:H).",
+  "actions": [
+   "Enable SYN cookies on the server.",
+   "Rate-limit SYN packets per source at the firewall."
+  ]
+ },
+ {
+  "attack_type": "ICMP-Flood",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+  "cvss": 7.5,
+  "rating": "High",
+  "technique": "T1498.001",
+  "technique_name": "Network Denial of Service: Direct Network Flood",
+  "tactic": "Impact",
+  "reason": "ICMP echo flood consumes target bandwidth and CPU (A:H).",
+  "actions": [
+   "Rate-limit or drop ICMP echo requests at the edge."
+  ]
+ },
+ {
+  "attack_type": "SSH-BruteForce",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N",
+  "cvss": 7.4,
+  "rating": "High",
+  "technique": "T1110.001",
+  "technique_name": "Brute Force: Password Guessing",
+  "tactic": "Credential Access",
+  "reason": "Successful guess gives an interactive shell (C:H, I:H); success depends on weak passwords (AC:H).",
+  "actions": [
+   "Block the source IP (fail2ban).",
+   "Check auth logs for any successful login.",
+   "Enforce key-based SSH login and disable password auth."
+  ]
+ },
+ {
+  "attack_type": "FTP-BruteForce",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:L/A:N",
+  "cvss": 6.5,
+  "rating": "Medium",
+  "technique": "T1110.001",
+  "technique_name": "Brute Force: Password Guessing",
+  "tactic": "Credential Access",
+  "reason": "Successful guess exposes files (C:H) with limited write ability (I:L).",
+  "actions": [
+   "Block the source IP.",
+   "Lock the targeted account and reset its password.",
+   "Replace FTP with SFTP."
+  ]
+ },
+ {
+  "attack_type": "XSS",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+  "cvss": 6.1,
+  "rating": "Medium",
+  "technique": "T1189",
+  "technique_name": "Drive-by Compromise",
+  "tactic": "Initial Access",
+  "reason": "Needs a victim to open the page (UI:R); runs in the victim's browser (S:C) with limited impact.",
+  "actions": [
+   "Sanitise / encode output in the web application.",
+   "Add a Content-Security-Policy header.",
+   "Invalidate sessions that may have been stolen."
+  ]
+ },
+ {
+  "attack_type": "Port-Scanning",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+  "cvss": 5.3,
+  "rating": "Medium",
+  "technique": "T1046",
+  "technique_name": "Network Service Discovery",
+  "tactic": "Discovery",
+  "reason": "Reconnaissance: reveals open services (C:L) but causes no direct damage.",
+  "actions": [
+   "Log and watch the source for follow-up attacks.",
+   "Close unused ports; consider temporary block of the scanner."
+  ]
+ },
+ {
+  "attack_type": "Fuzzing",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+  "cvss": 5.3,
+  "rating": "Medium",
+  "technique": "T1595.002",
+  "technique_name": "Active Scanning: Vulnerability Scanning",
+  "tactic": "Reconnaissance",
+  "reason": "Malformed input probing for bugs; may degrade the service (A:L).",
+  "actions": [
+   "Rate-limit the source.",
+   "Review application error logs for crashes.",
+   "Report crashing inputs to developers."
+  ]
+ },
+ {
+  "attack_type": "Benign",
+  "cvss_vector": null,
+  "cvss": 0.0,
+  "rating": "None",
+  "technique": "-",
+  "technique_name": "-",
+  "tactic": "-",
+  "reason": "Normal traffic.",
+  "actions": [
+   "No action required.",
+   "Keep normal monitoring."
+  ]
+ }
+]

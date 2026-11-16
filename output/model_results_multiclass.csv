@@ -1,0 +1,9 @@
+model,family,accuracy,precision_macro,recall_macro,f1_macro,f1_weighted,train_s,latency_us
+Decision Tree,paper,88.79,83.02,83.65,83.28,88.77,1.76,2.24
+Random Forest,paper,88.92,83.22,82.05,82.6,88.89,14.62,125.42
+Logistic Regression,paper,74.79,62.62,51.0,53.69,68.72,54.89,10.98
+Naive Bayes,paper,34.72,39.11,47.99,34.41,36.12,0.22,10.64
+LightGBM,new,91.94,89.09,85.19,86.88,91.76,67.09,736.06
+Extra Trees,new,88.87,82.32,81.66,81.98,88.83,17.42,171.11
+HistGradientBoosting,new,90.64,78.79,81.55,78.37,90.56,6.96,19.63
+XGBoost,new,91.55,87.07,85.66,86.16,91.4,259.96,153.07

@@ -1,3 +1,9 @@
-Model,Accuracy (%),Precision (%),Recall (%),F1 Score (%),ROC-AUC (%),Train Time (s)
-Random Forest,94.54,94.66,94.39,94.53,98.68,19.497664213180542
-LightGBM,96.32,98.36,94.21,96.24,99.34,3.6361820697784424
+model,family,accuracy,precision,recall,f1,roc_auc,train_s,latency_us
+Decision Tree,paper,94.19,94.29,94.07,94.18,94.25,1.15,2.44
+Random Forest,paper,94.47,94.61,94.31,94.46,98.58,8.54,68.71
+Logistic Regression,paper,77.21,92.12,59.55,72.34,87.24,4.99,1.89
+Naive Bayes,paper,60.87,94.57,23.13,37.17,76.03,0.13,3.91
+LightGBM,new,96.12,98.36,93.82,96.04,99.28,8.38,38.7
+Extra Trees,new,94.47,94.63,94.3,94.47,97.14,12.07,108.55
+HistGradientBoosting,new,96.04,98.22,93.78,95.95,99.22,12.83,52.04
+XGBoost,new,95.69,97.51,93.77,95.6,99.23,21.15,21.65

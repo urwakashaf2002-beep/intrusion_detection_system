@@ -1,0 +1,626 @@
+{
+ "dataset": {
+  "file": "LSNM2024_100K.csv",
+  "rows": 100000,
+  "csv_columns": 46,
+  "features": 44,
+  "train_rows": 80000,
+  "test_rows": 20000,
+  "split": "80/20 stratified by attack_type, random_state=42",
+  "label_counts": {
+   "0": 49959,
+   "1": 50041
+  },
+  "class_counts": {
+   "Benign": 49959,
+   "SSH-BruteForce": 4548,
+   "Exploiting-FTP": 4548,
+   "DOS": 4548,
+   "Fuzzing": 4548,
+   "XSS": 4548,
+   "SQL-Injection": 4548,
+   "Remote-Code-Execution": 4548,
+   "Port-Scanning": 4548,
+   "SYN-Flood": 4548,
+   "FTP-BruteForce": 4547,
+   "ICMP-Flood": 4328,
+   "DDOS-ICMP": 102,
+   "MITM-ARP-Spoofing": 70,
+   "DDOS-RAWIP": 56,
+   "DDOS-UDP": 6
+  }
+ },
+ "paper_reported": {
+  "best_model": "Decision Tree",
+  "accuracy": 99.9,
+  "note": "Paper uses the full LSNM2024 flow/packet data and its own preprocessing; our numbers use the 100K ML-ready subset, so they are not directly comparable."
+ },
+ "binary": {
+  "results": [
+   {
+    "model": "Decision Tree",
+    "family": "paper",
+    "accuracy": 94.19,
+    "precision": 94.29,
+    "recall": 94.07,
+    "f1": 94.18,
+    "roc_auc": 94.25,
+    "train_s": 1.15,
+    "latency_us": 2.44
+   },
+   {
+    "model": "Random Forest",
+    "family": "paper",
+    "accuracy": 94.47,
+    "precision": 94.61,
+    "recall": 94.31,
+    "f1": 94.46,
+    "roc_auc": 98.58,
+    "train_s": 8.54,
+    "latency_us": 68.71
+   },
+   {
+    "model": "Logistic Regression",
+    "family": "paper",
+    "accuracy": 77.21,
+    "precision": 92.12,
+    "recall": 59.55,
+    "f1": 72.34,
+    "roc_auc": 87.24,
+    "train_s": 4.99,
+    "latency_us": 1.89
+   },
+   {
+    "model": "Naive Bayes",
+    "family": "paper",
+    "accuracy": 60.87,
+    "precision": 94.57,
+    "recall": 23.13,
+    "f1": 37.17,
+    "roc_auc": 76.03,
+    "train_s": 0.13,
+    "latency_us": 3.91
+   },
+   {
+    "model": "LightGBM",
+    "family": "new",
+    "accuracy": 96.12,
+    "precision": 98.36,
+    "recall": 93.82,
+    "f1": 96.04,
+    "roc_auc": 99.28,
+    "train_s": 8.38,
+    "latency_us": 38.7
+   },
+   {
+    "model": "Extra Trees",
+    "family": "new",
+    "accuracy": 94.47,
+    "precision": 94.63,
+    "recall": 94.3,
+    "f1": 94.47,
+    "roc_auc": 97.14,
+    "train_s": 12.07,
+    "latency_us": 108.55
+   },
+   {
+    "model": "HistGradientBoosting",
+    "family": "new",
+    "accuracy": 96.04,
+    "precision": 98.22,
+    "recall": 93.78,
+    "f1": 95.95,
+    "roc_auc": 99.22,
+    "train_s": 12.83,
+    "latency_us": 52.04
+   },
+   {
+    "model": "XGBoost",
+    "family": "new",
+    "accuracy": 95.69,
+    "precision": 97.51,
+    "recall": 93.77,
+    "f1": 95.6,
+    "roc_auc": 99.23,
+    "train_s": 21.15,
+    "latency_us": 21.65
+   }
+  ],
+  "deployed": "LightGBM",
+  "confusion_matrix": [
+   [
+    9835,
+    157
+   ],
+   [
+    618,
+    9390
+   ]
+  ],
+  "confusion_matrices": {
+   "Decision Tree": [
+    [
+     9422,
+     570
+    ],
+    [
+     593,
+     9415
+    ]
+   ],
+   "Random Forest": [
+    [
+     9454,
+     538
+    ],
+    [
+     569,
+     9439
+    ]
+   ],
+   "Logistic Regression": [
+    [
+     9482,
+     510
+    ],
+    [
+     4048,
+     5960
+    ]
+   ],
+   "Naive Bayes": [
+    [
+     9859,
+     133
+    ],
+    [
+     7693,
+     2315
+    ]
+   ],
+   "LightGBM": [
+    [
+     9835,
+     157
+    ],
+    [
+     618,
+     9390
+    ]
+   ],
+   "Extra Trees": [
+    [
+     9456,
+     536
+    ],
+    [
+     570,
+     9438
+    ]
+   ],
+   "HistGradientBoosting": [
+    [
+     9822,
+     170
+    ],
+    [
+     622,
+     9386
+    ]
+   ],
+   "XGBoost": [
+    [
+     9752,
+     240
+    ],
+    [
+     623,
+     9385
+    ]
+   ]
+  }
+ },
+ "multiclass": {
+  "results": [
+   {
+    "model": "Decision Tree",
+    "family": "paper",
+    "accuracy": 88.79,
+    "precision_macro": 83.02,
+    "recall_macro": 83.65,
+    "f1_macro": 83.28,
+    "f1_weighted": 88.77,
+    "train_s": 1.76,
+    "latency_us": 2.24
+   },
+   {
+    "model": "Random Forest",
+    "family": "paper",
+    "accuracy": 88.92,
+    "precision_macro": 83.22,
+    "recall_macro": 82.05,
+    "f1_macro": 82.6,
+    "f1_weighted": 88.89,
+    "train_s": 14.62,
+    "latency_us": 125.42
+   },
+   {
+    "model": "Logistic Regression",
+    "family": "paper",
+    "accuracy": 74.79,
+    "precision_macro": 62.62,
+    "recall_macro": 51.0,
+    "f1_macro": 53.69,
+    "f1_weighted": 68.72,
+    "train_s": 54.89,
+    "latency_us": 10.98
+   },
+   {
+    "model": "Naive Bayes",
+    "family": "paper",
+    "accuracy": 34.72,
+    "precision_macro": 39.11,
+    "recall_macro": 47.99,
+    "f1_macro": 34.41,
+    "f1_weighted": 36.12,
+    "train_s": 0.22,
+    "latency_us": 10.64
+   },
+   {
+    "model": "LightGBM",
+    "family": "new",
+    "accuracy": 91.94,
+    "precision_macro": 89.09,
+    "recall_macro": 85.19,
+    "f1_macro": 86.88,
+    "f1_weighted": 91.76,
+    "train_s": 67.09,
+    "latency_us": 736.06
+   },
+   {
+    "model": "Extra Trees",
+    "family": "new",
+    "accuracy": 88.87,
+    "precision_macro": 82.32,
+    "recall_macro": 81.66,
+    "f1_macro": 81.98,
+    "f1_weighted": 88.83,
+    "train_s": 17.42,
+    "latency_us": 171.11
+   },
+   {
+    "model": "HistGradientBoosting",
+    "family": "new",
+    "accuracy": 90.64,
+    "precision_macro": 78.79,
+    "recall_macro": 81.55,
+    "f1_macro": 78.37,
+    "f1_weighted": 90.56,
+    "train_s": 6.96,
+    "latency_us": 19.63
+   },
+   {
+    "model": "XGBoost",
+    "family": "new",
+    "accuracy": 91.55,
+    "precision_macro": 87.07,
+    "recall_macro": 85.66,
+    "f1_macro": 86.16,
+    "f1_weighted": 91.4,
+    "train_s": 259.96,
+    "latency_us": 153.07
+   }
+  ],
+  "deployed": "LightGBM",
+  "classes": [
+   "Benign",
+   "DDOS-ICMP",
+   "DDOS-RAWIP",
+   "DDOS-UDP",
+   "DOS",
+   "Exploiting-FTP",
+   "FTP-BruteForce",
+   "Fuzzing",
+   "ICMP-Flood",
+   "MITM-ARP-Spoofing",
+   "Port-Scanning",
+   "Remote-Code-Execution",
+   "SQL-Injection",
+   "SSH-BruteForce",
+   "SYN-Flood",
+   "XSS"
+  ],
+  "per_class": [
+   {
+    "class": "Benign",
+    "precision": 93.89,
+    "recall": 98.7,
+    "f1": 96.23,
+    "support": 9992
+   },
+   {
+    "class": "DDOS-ICMP",
+    "precision": 94.12,
+    "recall": 80.0,
+    "f1": 86.49,
+    "support": 20
+   },
+   {
+    "class": "DDOS-RAWIP",
+    "precision": 81.82,
+    "recall": 81.82,
+    "f1": 81.82,
+    "support": 11
+   },
+   {
+    "class": "DDOS-UDP",
+    "precision": 100.0,
+    "recall": 100.0,
+    "f1": 100.0,
+    "support": 1
+   },
+   {
+    "class": "DOS",
+    "precision": 81.91,
+    "recall": 76.15,
+    "f1": 78.93,
+    "support": 910
+   },
+   {
+    "class": "Exploiting-FTP",
+    "precision": 84.48,
+    "recall": 85.04,
+    "f1": 84.76,
+    "support": 909
+   },
+   {
+    "class": "FTP-BruteForce",
+    "precision": 91.01,
+    "recall": 80.2,
+    "f1": 85.26,
+    "support": 909
+   },
+   {
+    "class": "Fuzzing",
+    "precision": 97.59,
+    "recall": 88.9,
+    "f1": 93.04,
+    "support": 910
+   },
+   {
+    "class": "ICMP-Flood",
+    "precision": 99.31,
+    "recall": 100.0,
+    "f1": 99.65,
+    "support": 866
+   },
+   {
+    "class": "MITM-ARP-Spoofing",
+    "precision": 64.29,
+    "recall": 64.29,
+    "f1": 64.29,
+    "support": 14
+   },
+   {
+    "class": "Port-Scanning",
+    "precision": 87.9,
+    "recall": 84.62,
+    "f1": 86.23,
+    "support": 910
+   },
+   {
+    "class": "Remote-Code-Execution",
+    "precision": 81.1,
+    "recall": 95.82,
+    "f1": 87.85,
+    "support": 909
+   },
+   {
+    "class": "SQL-Injection",
+    "precision": 94.07,
+    "recall": 81.87,
+    "f1": 87.54,
+    "support": 910
+   },
+   {
+    "class": "SSH-BruteForce",
+    "precision": 89.33,
+    "recall": 71.76,
+    "f1": 79.59,
+    "support": 910
+   },
+   {
+    "class": "SYN-Flood",
+    "precision": 90.66,
+    "recall": 96.15,
+    "f1": 93.33,
+    "support": 909
+   },
+   {
+    "class": "XSS",
+    "precision": 94.02,
+    "recall": 77.8,
+    "f1": 85.15,
+    "support": 910
+   }
+  ]
+ },
+ "feature_importance": [
+  {
+   "feature": "tcp_dst_port",
+   "importance": 0.3526
+  },
+  {
+   "feature": "info_length",
+   "importance": 0.2193
+  },
+  {
+   "feature": "tcp_window_size",
+   "importance": 0.1263
+  },
+  {
+   "feature": "frame_length",
+   "importance": 0.0844
+  },
+  {
+   "feature": "http_content_length",
+   "importance": 0.034
+  },
+  {
+   "feature": "tcp_length",
+   "importance": 0.0241
+  },
+  {
+   "feature": "tcp_flags",
+   "importance": 0.0211
+  },
+  {
+   "feature": "info_word_count",
+   "importance": 0.0205
+  },
+  {
+   "feature": "payload_ratio",
+   "importance": 0.0164
+  },
+  {
+   "feature": "ip_length",
+   "importance": 0.0152
+  },
+  {
+   "feature": "frame_layers_count",
+   "importance": 0.0098
+  },
+  {
+   "feature": "tcp_src_port_ephemeral",
+   "importance": 0.0097
+  },
+  {
+   "feature": "http_response_code",
+   "importance": 0.0088
+  },
+  {
+   "feature": "http_uri_length",
+   "importance": 0.0085
+  },
+  {
+   "feature": "tcp_fin",
+   "importance": 0.0074
+  },
+  {
+   "feature": "protocol_code",
+   "importance": 0.0073
+  },
+  {
+   "feature": "http_uri_special_chars",
+   "importance": 0.0057
+  },
+  {
+   "feature": "udp_length",
+   "importance": 0.0048
+  },
+  {
+   "feature": "tcp_syn",
+   "importance": 0.0037
+  },
+  {
+   "feature": "dst_port_well_known",
+   "importance": 0.0027
+  },
+  {
+   "feature": "ip_ttl",
+   "importance": 0.0025
+  },
+  {
+   "feature": "is_http",
+   "importance": 0.0023
+  },
+  {
+   "feature": "ip_flags",
+   "importance": 0.0022
+  },
+  {
+   "feature": "dns_query_length",
+   "importance": 0.0022
+  },
+  {
+   "feature": "udp_dst_port",
+   "importance": 0.0021
+  },
+  {
+   "feature": "tcp_rst",
+   "importance": 0.0013
+  },
+  {
+   "feature": "http_has_cookie",
+   "importance": 0.0013
+  },
+  {
+   "feature": "tcp_ack",
+   "importance": 0.0009
+  },
+  {
+   "feature": "http_method_code",
+   "importance": 0.0009
+  },
+  {
+   "feature": "is_icmp",
+   "importance": 0.0006
+  },
+  {
+   "feature": "is_tcp",
+   "importance": 0.0004
+  },
+  {
+   "feature": "http_has_sql_keyword",
+   "importance": 0.0003
+  },
+  {
+   "feature": "ip_dscp",
+   "importance": 0.0002
+  },
+  {
+   "feature": "http_has_user_agent",
+   "importance": 0.0002
+  },
+  {
+   "feature": "ip_version",
+   "importance": 0.0001
+  },
+  {
+   "feature": "is_dns",
+   "importance": 0.0001
+  },
+  {
+   "feature": "ip_frag_offset",
+   "importance": 0.0
+  },
+  {
+   "feature": "icmp_type",
+   "importance": 0.0
+  },
+  {
+   "feature": "is_udp",
+   "importance": 0.0
+  },
+  {
+   "feature": "is_arp",
+   "importance": 0.0
+  },
+  {
+   "feature": "is_broadcast",
+   "importance": 0.0
+  },
+  {
+   "feature": "http_has_script_tag",
+   "importance": 0.0
+  },
+  {
+   "feature": "dns_query_type_code",
+   "importance": 0.0
+  },
+  {
+   "feature": "ethernet_type_code",
+   "importance": 0.0
+  }
+ ]
+}

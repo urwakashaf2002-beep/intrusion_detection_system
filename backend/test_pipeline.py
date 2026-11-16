@@ -13,8 +13,9 @@ features = bundle["features"]
 assert set(features) == set(payload), "Payload keys must match features"
 
 frame = pd.DataFrame([[payload[f] for f in features]], columns=features)
-model = bundle["pipeline"]
-print("Prediction:", model.predict(frame).tolist(), "(0 = Benign, 1 = Attack)")
-if hasattr(model, "predict_proba"):
-    print("Probabilities [Benign, Attack]:", model.predict_proba(frame).tolist())
+print("Binary model    :", bundle["binary_name"])
+print("Prediction      :", bundle["binary_model"].predict(frame).tolist(), "(0 = Benign, 1 = Attack)")
+print("P[Benign,Attack]:", bundle["binary_model"].predict_proba(frame).round(4).tolist())
+print("Multiclass model:", bundle["multi_name"])
+print("Attack type     :", bundle["attack_classes"][int(bundle["multi_model"].predict(frame)[0])])
 print("PASS: local inference")
