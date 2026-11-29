@@ -22,5 +22,8 @@
 
 <footer class="wrap footer">
   <span><b>SENTINEL·LSNM</b> · {{ student.name }} · {{ student.roll }} · {{ student.section }}</span>
-  <a [href]="student.repo" target="_blank" rel="noopener">GitHub</a>
+  <span class="f-links">
+    <a [href]="'https://doi.org/' + paper.doi" target="_blank" rel="noopener">Base paper</a>
+    <a [href]="student.repo" target="_blank" rel="noopener">GitHub</a>
+  </span>
 </footer>

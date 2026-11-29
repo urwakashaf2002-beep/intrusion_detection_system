@@ -9,8 +9,9 @@ import { Store } from '../store.service';
   template: `
   <section class="wrap page">
     <div class="page-head">
-      <h2>Models &amp; Results</h2>
-      <p>Paper models vs <b>new</b> models · 80,000 train / 20,000 test.</p>
+      <span class="eyebrow-sm">Performance</span>
+      <h2>Model results</h2>
+      <p>Tested on 20,000 unseen packets.</p>
     </div>
 
     @if (s.metrics(); as m) {
@@ -19,7 +20,7 @@ import { Store } from '../store.service';
         <div class="glass kpi"><span>Precision</span><b>{{ s.bestBinary()?.precision }}%</b></div>
         <div class="glass kpi"><span>Recall</span><b>{{ s.bestBinary()?.recall }}%</b></div>
         <div class="glass kpi"><span>F1</span><b>{{ s.bestBinary()?.f1 }}%</b></div>
-        <div class="glass kpi"><span>Attack-type acc.</span><b>{{ s.bestMulti()?.accuracy }}%</b></div>
+        <div class="glass kpi"><span>Attack type</span><b>{{ s.bestMulti()?.accuracy }}%</b></div>
       </div>
 
       <div class="tabs">
@@ -70,8 +71,9 @@ import { Store } from '../store.service';
           </div>
         </div>
         <div class="glass panel">
-          <h4>F1 per attack type</h4>
-          @for (c of m.multiclass.per_class; track c.class) {
+          <div class="q-head"><h4>F1 per attack type</h4>
+            <button class="link" (click)="allClasses = !allClasses">{{ allClasses ? 'show less' : 'show all 16' }}</button></div>
+          @for (c of (allClasses ? m.multiclass.per_class : m.multiclass.per_class.slice(0, 6)); track c.class) {
             <div class="hbar" [title]="'test samples: ' + c.support"><span>{{ c.class }}</span>
               <div><i [class.weak]="c.f1 < 80" [style.width]="c.f1 + '%'"></i></div><b>{{ c.f1 }}</b></div>
           }
@@ -83,6 +85,7 @@ import { Store } from '../store.service';
 export class Models {
   s = inject(Store);
   tab: 'binary' | 'multi' = 'binary';
+  allClasses = false;
   binary = computed(() => [...(this.s.metrics()?.binary.results ?? [])].sort((a, b) => b.f1 - a.f1));
   multi = computed(() => [...(this.s.metrics()?.multiclass.results ?? [])].sort((a, b) => b.f1_macro - a.f1_macro));
   bar(v: number, lo: number) { return Math.max(2, ((v - lo) / (100 - lo)) * 100) + '%'; }

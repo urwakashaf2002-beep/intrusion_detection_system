@@ -26,6 +26,15 @@ export class Analyzer {
   serverErrors = signal<{ field: string | null; error: string }[]>([]);
   result = signal<PredictResponse | null>(null);
   private seq = 0;
+  readonly quick = ['Benign', 'Remote-Code-Execution', 'Port-Scanning'];
+
+  sampleByName(n: string) { return this.s.samples().find((x) => x.name === n); }
+  pick(ev: Event) {
+    const sel = ev.target as HTMLSelectElement;
+    const x = this.sampleByName(sel.value);
+    if (x) this.loadSample(x);
+    sel.selectedIndex = 0;
+  }
 
   groups = computed(() => {
     const sc = this.s.schema();

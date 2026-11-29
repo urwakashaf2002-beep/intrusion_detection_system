@@ -1,7 +1,8 @@
 <section class="wrap page">
   <div class="page-head">
-    <h2>Packet Analyzer</h2>
-    <p>Pick a sample packet or enter values. Ranges are fixed by the backend.</p>
+    <span class="eyebrow-sm">Analyzer</span>
+    <h2>Analyze a packet</h2>
+    <p>Load a sample or enter the 44 values.</p>
   </div>
 
   @if (s.checked() && !s.online()) {
@@ -9,10 +10,17 @@
   }
 
   <div class="presets">
-    @for (x of s.samples(); track x.name) {
-      <button [class]="'chip ' + ratingClass(s.ratingOf(x.name)) + (activeSample() === x.name ? ' active' : '')"
-              (click)="loadSample(x)"><i></i>{{ x.name }}</button>
+    @for (n of quick; track n) {
+      @let x = sampleByName(n);
+      @if (x) {
+        <button [class]="'chip ' + ratingClass(s.ratingOf(x.name)) + (activeSample() === x.name ? ' active' : '')"
+                (click)="loadSample(x)"><i></i>{{ x.name }}</button>
+      }
     }
+    <select class="sample-select" [value]="''" (change)="pick($event)">
+      <option value="" disabled selected>More samples…</option>
+      @for (x of s.samples(); track x.name) { <option [value]="x.name">{{ x.name }}</option> }
+    </select>
   </div>
 
   <div class="analyzer">

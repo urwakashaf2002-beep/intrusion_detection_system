@@ -1,70 +1,59 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { DecimalPipe } from '@angular/common';
 import { Store } from '../store.service';
 
 @Component({
   selector: 'app-features',
   standalone: true,
-  imports: [FormsModule, DecimalPipe],
   template: `
   <section class="wrap page">
     <div class="page-head">
-      <h2>Feature Dictionary</h2>
-      <p>Types and ranges are fixed in the backend (<code>feature_schema.py</code>).</p>
+      <span class="eyebrow-sm">Dataset</span>
+      <h2>LSNM2024 · 100,000 packets</h2>
+      <p>Every input has a fixed type and range, enforced by the API.</p>
     </div>
 
     @if (s.schema(); as sc) {
-      <div class="why44 glass">
-        <div class="eq"><b>{{ sc.csv_columns }}</b><span>CSV columns</span></div>
-        <div class="op">−</div>
-        <div class="eq red"><b>{{ sc.removed_columns.length }}</b><span>targets</span></div>
-        <div class="op">=</div>
-        <div class="eq green"><b>{{ sc.feature_count }}</b><span>inputs</span></div>
-        <div class="why-text">
-          <p><code>attack_type</code> and <code>label</code> are the answers the model predicts, so they are not inputs.</p>
-        </div>
+      <div class="stat-row">
+        <div class="glass stat"><b>{{ sc.csv_columns }}</b><span>columns in dataset</span></div>
+        <div class="glass stat"><b>{{ sc.feature_count }}</b><span>model inputs</span></div>
+        <div class="glass stat"><b>{{ sc.removed_columns.length }}</b><span>target labels</span></div>
+        <div class="glass stat"><b>16</b><span>traffic classes</span></div>
       </div>
 
-      <div class="ftools">
-        <input class="search" placeholder="Search…" [ngModel]="q()" (ngModelChange)="q.set($event)" />
-        @for (t of types; track t) {
-          <button class="chip" [class.active]="type() === t" (click)="type.set(t)">{{ t }}
-            @if (t !== 'all') { <em>{{ count(t) }}</em> }
-          </button>
+      <div class="tabs scroll">
+        @for (g of groups(); track g.key) {
+          <button [class.active]="group() === g.key" (click)="group.set(g.key)">{{ g.title }} <em>{{ g.count }}</em></button>
         }
       </div>
 
       <div class="glass table-wrap">
         <table class="dict">
-          <thead><tr><th>#</th><th>Feature</th><th>Type</th><th>Range</th><th>Unit</th><th>Typical</th></tr></thead>
+          <thead><tr><th>Feature</th><th>Type</th><th>Allowed range</th><th>Unit</th></tr></thead>
           <tbody>
             @for (f of list(); track f.name) {
               <tr [title]="f.description">
-                <td class="muted">{{ sc.features.indexOf(f) + 1 }}</td>
-                <td><b>{{ f.label }}</b><br /><code>{{ f.name }}</code></td>
+                <td><b>{{ f.label }}</b></td>
                 <td><span [class]="'dtype t-' + f.dtype">{{ f.dtype }}</span></td>
                 <td class="mono">{{ f.range_text }}</td>
                 <td class="muted">{{ f.unit }}</td>
-                <td class="mono muted">{{ f.typical[0] | number }} – {{ f.typical[1] | number }}</td>
               </tr>
             }
           </tbody>
         </table>
       </div>
+      <p class="fine">Hover a row for its description. <code>attack_type</code> and <code>label</code> are targets, so they are not model inputs.</p>
     }
   </section>`,
 })
 export class Features {
   s = inject(Store);
-  q = signal('');
-  type = signal('all');
-  types = ['all', 'binary', 'integer', 'decimal', 'categorical'];
-  list = computed(() => {
-    const q = this.q().toLowerCase().trim();
-    const t = this.type();
-    return (this.s.schema()?.features ?? []).filter((f) =>
-      (t === 'all' || f.dtype === t) && (!q || f.name.includes(q) || f.label.toLowerCase().includes(q)));
+  group = signal('frame');
+  groups = computed(() => {
+    const sc = this.s.schema();
+    if (!sc) return [];
+    return Object.entries(sc.groups).map(([key, title]) => ({
+      key, title, count: sc.features.filter((f) => f.group === key).length,
+    }));
   });
-  count(t: string) { return (this.s.schema()?.features ?? []).filter((f) => f.dtype === t).length; }
+  list = computed(() => (this.s.schema()?.features ?? []).filter((f) => f.group === this.group()));
 }

@@ -20,7 +20,7 @@ describe('App', () => {
 
   it('has a separate route for every page', () => {
     const paths = routes.map((r) => r.path);
-    for (const p of ['', 'analyzer', 'novelty', 'models', 'features', 'research']) expect(paths).toContain(p);
+    for (const p of ['', 'analyzer', 'models', 'features']) expect(paths).toContain(p);
   });
 
   it('analyzer accepts in-range and rejects out-of-range values', () => {

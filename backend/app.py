@@ -33,6 +33,7 @@ ATTACK_CLASSES = BUNDLE["attack_classes"]
 assert FEATURES == fs.FEATURE_NAMES, "Model features and backend schema are out of sync"
 
 app = Flask(__name__)
+app.json.sort_keys = False  # keep schema groups/features in their defined order
 
 
 @app.after_request
