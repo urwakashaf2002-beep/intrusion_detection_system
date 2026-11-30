@@ -39,3 +39,41 @@ jobs:
         with:
           name: angular-build
           path: frontend/dist/
+
+  # Lab 13: build both Docker images on a clean GitHub runner, start the stack
+  # with Docker Compose and check that the API answers (directly and via Angular).
+  docker-build:
+    name: Build Angular and Flask Docker images
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Start the stack (waits until the backend is healthy)
+        run: docker compose up -d --wait --wait-timeout 180
+
+      - name: Show container status
+        run: docker compose ps
+
+      - name: Smoke test - Flask API on port 5000
+        run: curl --fail --silent --show-error http://localhost:5000/health
+
+      - name: Smoke test - Angular on port 4200 and its /api proxy
+        run: |
+          for i in $(seq 1 30); do
+            curl --fail --silent http://localhost:4200/api/health && break
+            echo "waiting for Angular dev server... ($i)"; sleep 5
+          done
+          curl --fail --silent --show-error http://localhost:4200/api/health
+          curl --fail --silent --show-error -o /dev/null http://localhost:4200/
+
+      - name: Show logs if something failed
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down

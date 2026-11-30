@@ -1,6 +1,6 @@
 # SENTINEL·LSNM — Severity-Aware Intrusion Detection (LSNM2024)
 
-ML models → Flask REST API → Angular web app → GitHub Actions CI/CD → GitHub Pages
+ML models → Flask REST API → Angular web app → Docker Compose → GitHub Actions CI/CD → GitHub Pages
 
 **Student:** Urwa Kashaf · Roll 231984 · BSSE-7B
 **Base paper:** Abu Al-Haija et al., *End-to-End Threat Hunting with a Novel Multiclass Dataset for
@@ -18,7 +18,8 @@ Intelligent Intrusion Detection*, TechRxiv, Aug 2025. doi:10.36227/techrxiv.1754
 | Novelty | CVSS v3.1 severity + MITRE ATT&CK + risk score + P1–P5 priority + TreeSHAP + playbook | `backend/severity.py`, `backend/app.py` |
 | API | `/health` `/schema` `/metrics` `/severity` `/samples` `/predict` | `backend/app.py` |
 | Website | Angular multi-page site: Home, Analyzer, Novelty, Models, Features, Research | `frontend/src/app/pages/` |
-| CI/CD | pytest + Angular build + Pages deploy | `.github/workflows/` |
+| Containers | One image per app (Flask, Angular) started together by Docker Compose | `backend/Dockerfile`, `frontend/Dockerfile`, `compose.yaml` |
+| CI/CD | pytest + Angular build + Docker image build & smoke test + Pages deploy | `.github/workflows/` |
 
 ## Results (20,000-row test split)
 See `docs/model_metrics.json` (generated). Deployed detector: **LightGBM** — 96.12 % accuracy,
@@ -39,6 +40,24 @@ npm start                                    # http://localhost:4200 (proxy -> F
 ```
 Retrain (optional, ~6 min): `python backend\prepare_dataset.py` then `python backend\train_model.py`
 Tests: `python -m pytest -q backend\tests` · test inputs: `docs/TEST_INPUTS.md`
+
+## Run with Docker Compose (Lab 13)
+Needs Docker Desktop running. From the project root:
+```powershell
+docker compose up --build      # builds both images and starts them (Ctrl+C stops)
+docker compose up -d           # or start in the background
+docker compose ps              # lsnm-backend (healthy) and lsnm-frontend, ports 5000 and 4200
+docker compose down            # stop and remove the containers and network
+```
+- Angular: http://localhost:4200 · Flask API: http://localhost:5000/health
+- The browser only talks to port 4200. The Angular dev server forwards `/api/*` to the
+  `backend` service (`API_TARGET=http://backend:5000`), so the service name is resolved
+  inside Docker's network, never by the browser.
+- The backend image installs only runtime packages (`backend/requirements-docker.txt`) and
+  copies the trained model bundle; datasets and training scripts stay out of the image.
+- CI (`docker-build` job) builds both images on GitHub's runner, starts the stack and calls
+  `/health` on port 5000 and `/api/health` on port 4200. This proves the images build and the
+  services answer; it is not a deployment to a public server.
 
 Pages: `/#/analyzer`, `/#/novelty`, `/#/models`, `/#/features`, `/#/research`
 (hash URLs so refreshing a page works on GitHub Pages).

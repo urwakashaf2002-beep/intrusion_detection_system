@@ -1,0 +1,29 @@
+# SENTINEL-LSNM full stack: Angular (4200) + Flask API (5000)
+# Start:  docker compose up --build      Stop:  docker compose down
+services:
+  backend:
+    build: ./backend
+    image: lsnm-backend
+    container_name: lsnm-backend
+    ports:
+      - "5000:5000"
+    # "Up" only means the process started; this checks the API really answers
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build: ./frontend
+    image: lsnm-frontend
+    container_name: lsnm-frontend
+    ports:
+      - "4200:4200"
+    environment:
+      # The Angular proxy forwards /api/* to Flask using the Compose service name
+      API_TARGET: http://backend:5000
+    depends_on:
+      backend:
+        condition: service_healthy

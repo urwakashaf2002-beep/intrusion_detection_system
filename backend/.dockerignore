@@ -1,0 +1,9 @@
+# Keep local environments, caches and data out of the build context
+venv
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.git
+*.csv
+tests
